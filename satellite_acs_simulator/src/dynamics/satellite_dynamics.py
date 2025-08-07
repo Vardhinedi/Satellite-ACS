@@ -13,7 +13,7 @@ class SatelliteDynamics:
         self.w = np.array([0.0, 0.0, 0.0])       # Initial angular velocity
 
     def quat_mult(self, q1: np.ndarray, q2: np.ndarray) -> np.ndarray:
-        
+        """Multiply two quaternions."""
         w1, x1, y1, z1 = q1
         w2, x2, y2, z2 = q2
         return np.array([
@@ -24,16 +24,16 @@ class SatelliteDynamics:
         ])
 
     def quat_conj(self, q: np.ndarray) -> np.ndarray:
-        
+        """Compute the conjugate of a quaternion."""
         return np.array([q[0], -q[1], -q[2], -q[3]])
 
     def normalize_quat(self, q: np.ndarray) -> np.ndarray:
-        
+        """Normalize a quaternion."""
         norm = np.linalg.norm(q)
         return q / norm if norm > 0 else q
 
     def update_dynamics(self, tau_control: np.ndarray, tau_disturbance: np.ndarray, dt: float) -> tuple:
-        #suisuisuisui LMAOOO
+        """Update satellite attitude and angular velocity."""
         tau_total = tau_control + tau_disturbance
         w_dot = np.linalg.inv(self.inertia) @ (tau_total - np.cross(self.w, self.inertia @ self.w))
         self.w += w_dot * dt
