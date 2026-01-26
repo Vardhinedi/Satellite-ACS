@@ -2,31 +2,55 @@ from vpython import *
 import numpy as np
 
 class SatelliteVisualization:
-    """Handles 3D visualization of the satellite attitude."""
-    
-    def __init__(self):
-        """Initialize the VPython scene."""
-        self.scene = canvas(width=800, height=600, title="Satellite Attitude Visualization")
-        self.satellite = box(pos=vector(0, 0, 0), size=vector(1, 1, 1), color=color.blue)
-        self.x_axis = arrow(pos=vector(0, 0, 0), axis=vector(2, 0, 0), color=color.red)
-        self.y_axis = arrow(pos=vector(0, 0, 0), axis=vector(0, 2, 0), color=color.green)
-        self.z_axis = arrow(pos=vector(0, 0, 0), axis=vector(0, 0, 2), color=color.white)
+    """High-detail CubeSat visualization."""
 
-    def quat_to_rot_matrix(self, q: np.ndarray) -> np.ndarray:
-        """Convert quaternion to rotation matrix."""
-        w, x, y, z = q
+    def __init__(self):
+        self.scene = canvas(width=900, height=700, title="CubeSat ACS Visualization")
+        self.scene.lights = []
+        distant_light(direction=vector(1,1,1), color=color.white)
+
+        # Main body
+        self.body = box(size=vector(1,1,1),
+                        color=vector(0.35,0.35,0.4),
+                        shininess=0.9)
+
+        # Solar panels
+        pc = vector(0.1,0.3,1)
+        t = 0.05
+        self.panels = [
+            box(pos=vector(0,0,0.55), size=vector(1,1,t), color=pc),
+            box(pos=vector(0,0,-0.55), size=vector(1,1,t), color=pc),
+            box(pos=vector(0.55,0,0), size=vector(t,1,1), color=pc),
+            box(pos=vector(-0.55,0,0), size=vector(t,1,1), color=pc),
+            box(pos=vector(0,0.55,0), size=vector(1,t,1), color=pc),
+            box(pos=vector(0,-0.55,0), size=vector(1,t,1), color=pc),
+        ]
+
+        # Reaction wheels
+        self.rw = [
+            cylinder(pos=vector(0.25,0.25,0), axis=vector(0.25,0,0), radius=0.08, color=color.yellow),
+            cylinder(pos=vector(-0.25,0.25,0), axis=vector(0,0.25,0), radius=0.08, color=color.orange),
+            cylinder(pos=vector(0,-0.25,0.25), axis=vector(0,0,0.25), radius=0.08, color=color.cyan),
+        ]
+
+    def quat_to_rot_matrix(self, q):
+        w,x,y,z=q
         return np.array([
-            [1 - 2*y**2 - 2*z**2, 2*x*y - 2*z*w, 2*x*z + 2*y*w],
-            [2*x*y + 2*z*w, 1 - 2*x**2 - 2*z**2, 2*y*z - 2*x*w],
-            [2*x*z - 2*y*w, 2*y*z + 2*x*w, 1 - 2*x**2 - 2*y**2]
+            [1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)],
+            [2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w)],
+            [2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y)]
         ])
 
-    def update_visualization(self, q: np.ndarray):
-        """Update the 3D visualization based on current quaternion."""
-        rot_matrix = self.quat_to_rot_matrix(q)
-        self.satellite.axis = vector(rot_matrix[0, 0], rot_matrix[1, 0], rot_matrix[2, 0])
-        self.satellite.up = vector(rot_matrix[0, 1], rot_matrix[1, 1], rot_matrix[2, 1])
-        self.x_axis.axis = vector(rot_matrix[0, 0], rot_matrix[1, 0], rot_matrix[2, 0]) * 2
-        self.y_axis.axis = vector(rot_matrix[0, 1], rot_matrix[1, 1], rot_matrix[2, 1]) * 2
-        self.z_axis.axis = vector(rot_matrix[0, 2], rot_matrix[1, 2], rot_matrix[2, 2]) * 2
-        rate(100)
+    def update(self, q, tau_control):
+        R = self.quat_to_rot_matrix(q)
+        self.body.axis = vector(R[0,0],R[1,0],R[2,0])
+        self.body.up   = vector(R[0,1],R[1,1],R[2,1])
+
+        for p in self.panels:
+            p.axis = self.body.axis
+            p.up   = self.body.up
+
+        for wheel, tc in zip(self.rw, tau_control):
+            wheel.rotate(angle=tc*5, axis=wheel.axis)
+
+        rate(60)
