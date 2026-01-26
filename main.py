@@ -45,7 +45,7 @@ def generate_pdf_report(filename, telemetry, image_path):
     doc = SimpleDocTemplate(filename, pagesize=letter)
     story = []
 
-    story.append(Paragraph("<b>NASA/SpaceX Hybrid ACS Technical Report</b>", styles['Title']))
+    story.append(Paragraph("<b> ACS Technical Report</b>", styles['Title']))
     story.append(Spacer(1, 12))
 
     story.append(Paragraph("<b>Abstract</b>", styles['Heading2']))

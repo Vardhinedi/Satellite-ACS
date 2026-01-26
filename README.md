@@ -1,10 +1,10 @@
 # Satellite Attitude Control System (ACS) Simulator
 
-*A High-Fidelity, Noise-Driven Satellite Dynamics and Control Simulation with 3D Visualization and Automated NASA/SpaceX-Style Reporting*
+*A High-Fidelity, Noise-Driven Satellite Dynamics and Control Simulation with 3D Visualization and Automated Reporting*
 
 ## Overview
 
-This project implements a complete **3-axis Attitude Control System (ACS)** for a simulated CubeSat in Low Earth Orbit (LEO). It integrates high-fidelity rotational dynamics, reaction wheel actuation, LQR + PD control algorithms, stochastic disturbances and sensor/actuator noise, real-time 3D CubeSat visualization, automated PNG plot generation, and a NASA/SpaceX hybrid PDF technical report. Each run produces non-deterministic results due to noise, disturbances, and randomized initial conditions.
+This project implements a complete **3-axis Attitude Control System (ACS)** for a simulated CubeSat in Low Earth Orbit (LEO). It integrates high-fidelity rotational dynamics, reaction wheel actuation, LQR + PD control algorithms, stochastic disturbances and sensor/actuator noise, real-time 3D CubeSat visualization, automated PNG plot generation, and a technical report. Each run produces non-deterministic results due to noise, disturbances, and randomized initial conditions.
 
 ## Key Features
 
@@ -38,7 +38,7 @@ This project implements a complete **3-axis Attitude Control System (ACS)** for 
 
 The simulator automatically produces:
 - `acs_results.png` – Angular velocity, Euler angles, and torque plots
-- `acs_report.pdf` – Full NASA/SpaceX-style technical report:
+- `acs_report.pdf` :
   - Abstract
   - System modeling
   - Control laws
